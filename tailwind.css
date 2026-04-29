@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: "Zodiak";
+    src: url("/static/Zodiak-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Array";
+    src: url("/static/Array-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Mussels";
+    src: url("/static/Mussels.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+}
+
+
+
+body {
+    font-family: "Array", sans-serif;
+}
