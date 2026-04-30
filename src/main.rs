@@ -1,7 +1,7 @@
 use anyhow::Result;
 use axum::{
     Router,
-    response::{IntoResponse, Response},
+    response::{Html, IntoResponse, Response},
     routing::{get, post},
 };
 use maud::{DOCTYPE, html};
@@ -13,12 +13,16 @@ mod webauthn;
 async fn main() -> Result<()> {
     let router = Router::new()
         .route("/", get(handle_index))
-        .route("/auth", get(handle_second_file))
-            .route("/webauthn/register/start", get(webauthn::register_start))
-    .route("/webauthn/register/finish", post(webauthn::register_finish))
+        .route("/auth/login", get(handle_second_file))
+        .route("/auth/reg", get(handle_third_file))
+        .route("/auth/succ", get(Html("hello world")))
+        .route("/auth/ssucc", get(Html("bye world")))
 
-    .route("/webauthn/login/start", get(webauthn::login_start))
-    .route("/webauthn/login/finish", post(webauthn::login_finish))
+        .route("/webauthn/register/start", get(webauthn::register_start))
+        .route("/webauthn/register/finish", post(webauthn::register_finish))
+
+        .route("/webauthn/login/start", get(webauthn::login_start))
+        .route("/webauthn/login/finish", post(webauthn::login_finish))
 
         .nest_service("/static", ServeDir::new("./static/"));
 
@@ -44,7 +48,7 @@ async fn handle_index() -> Response {
                 div class="w-full h-6 border-b-2 border-dashed border-gray-100" {}
             }
             div class="bg-black w-full flex-1 flex justify-center items-center flex-col" {
-                a href="/auth" class="text-gray-200 text-xl hover:text-gray-600" { "-------[*]-------" }
+                a href="/auth/login" class="text-gray-200 text-xl hover:text-gray-600" { "-------[*]-------" }
             }
         }
     )
@@ -77,7 +81,8 @@ async fn handle_second_file() -> Response {
                 }
                 div class="flex w-80 text-center text-lg font-[Mussels]" {
                     a href="/" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "come back" }
-                    a href="/" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "login" }
+                    a href="/auth/login" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "login" }
+                    a href="/auth/reg" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "register" }
                     a href="#" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" onclick="loginWithPasskey()" { "passkey" }
                 }
             }
@@ -85,3 +90,43 @@ async fn handle_second_file() -> Response {
     )
     .into_response()
 }
+async fn handle_third_file() -> Response {
+    html!(
+        (DOCTYPE)
+        head {
+            link href="/static/styles.css" rel="stylesheet" { }
+        }
+
+        body class="bg-[#100b1d] flex justify-center items-center h-screen flex-col" {
+            div class="w-full flex-[0.5] flex justify-end items-center flex-col" {
+                p class="text-gray-100 text-[74px]" { "registration" }
+                div class="w-full h-6 border-b-2 border-dashed border-gray-100" {}
+            }
+            div class="w-full bg-black flex-1 flex justify-center items-center flex-col" {
+                div class="grid grid-cols-[auto,1fr] gap-x-4 items-center w-80 text-lg font-[Mussels]" {
+
+                    label for="email" class="text-gray-100 " { "email:" }
+                    input id="email" type="text" name="email"
+                        class="text-gray-100 border-b-1 bg-transparent outline-none w-full"
+                    {}
+                    label for="pswrd" class="text-gray-100 mt-4" { "password:" }
+                    input id="pswrd" type="password" name="pswrd"
+                        class="text-gray-100 border-b-1 bg-transparent outline-none w-full"
+                    {}
+                    label for="r-pswrd" class="text-gray-100 mt-4" { "repeat password:" }
+                    input id="r-pswrd" type="password" name="r-pswrd"
+                        class="text-gray-100 border-b-1 bg-transparent outline-none w-full"
+                    {}
+
+                }
+                div class="flex w-80 text-center text-lg font-[Mussels]" {
+                    a href="/" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "come back" }
+                    a href="/auth/reg" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "register" }
+                    a href="/auth/login" class="text-gray-100 mt-4 flex-1 hover:text-gray-600" { "login" }
+                }
+            }
+        }
+    )
+    .into_response()
+}
+
